@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Project Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-hover: #222633;
+      --border: #2a2e3d;
+      --text: #e2e4ea;
+      --text-muted: #8b8fa3;
+      --accent: #6c5ce7;
+      --accent-glow: rgba(108, 92, 231, 0.25);
+      --green: #00b894;
+      --yellow: #fdcb6e;
+      --red: #e17055;
+      --blue: #74b9ff;
+      --radius: 12px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    header {
+      max-width: 1280px;
+      margin: 0 auto 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header .subtitle {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1.25rem;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 15px var(--accent-glow);
+    }
+    .btn-primary:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--text-muted); }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--red);
+      border: 1px solid var(--red);
+    }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+
+    .stats-bar {
+      max-width: 1280px;
+      margin: 0 auto 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .stat-card .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    .stat-card .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0.25rem;
+    }
+
+    .projects-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .project-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .status-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .status-active { background: rgba(0, 184, 148, 0.15); color: var(--green); }
+    .status-active .dot { background: var(--green); }
+    .status-planning { background: rgba(116, 185, 255, 0.15); color: var(--blue); }
+    .status-planning .dot { background: var(--blue); }
+    .status-paused { background: rgba(253, 203, 110, 0.15); color: var(--yellow); }
+    .status-paused .dot { background: var(--yellow); }
+    .status-completed { background: rgba(139, 143, 163, 0.15); color: var(--text-muted); }
+    .status-completed .dot { background: var(--text-muted); }
+    .status-archived { background: rgba(225, 112, 85, 0.15); color: var(--red); }
+    .status-archived .dot { background: var(--red); }
+
+    .card-description {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-links a {
+      color: var(--accent);
+      font-size: 0.8rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: color 0.15s;
+      word-break: break-all;
+    }
+    .card-links a:hover { color: var(--blue); text-decoration: underline; }
+    .card-links a .link-label {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      white-space: nowrap;
+      min-width: 60px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .card-meta .tag {
+      background: var(--border);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+    }
+
+    .card-actions {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      display: flex;
+      gap: 0.5rem;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .project-card:hover .card-actions { opacity: 1; }
+
+    .card-actions button {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .card-actions button:hover { color: var(--text); border-color: var(--text-muted); }
+    .card-actions button.delete:hover { color: var(--red); border-color: var(--red); }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 0.625rem 0.875rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.875rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-group select option { background: var(--bg); }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state p { margin-bottom: 1.5rem; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.85rem;
+      animation: slideIn 0.3s ease;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 1rem; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🤖 AI Project Dashboard</h1>
+    <p class="subtitle">Track and manage all your AI projects in one place</p>
+  </div>
+  <button class="btn btn-primary" onclick="openModal()">＋ New Project</button>
+</header>
+
+<div class="stats-bar" id="statsBar"></div>
+<div class="projects-grid" id="projectsGrid"></div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h2 id="modalTitle">New Project</h2>
+    <form id="projectForm" onsubmit="saveProject(event)">
+      <div class="form-group">
+        <label for="pName">Project Name</label>
+        <input type="text" id="pName" required placeholder="e.g. AI Content Generator">
+      </div>
+      <div class="form-group">
+        <label for="pDesc">Description / Overview</label>
+        <textarea id="pDesc" required placeholder="What is this project about? What does it do?"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="pStatus">Status</label>
+        <select id="pStatus">
+          <option value="planning">Planning</option>
+          <option value="active" selected>Active</option>
+          <option value="paused">Paused</option>
+          <option value="completed">Completed</option>
+          <option value="archived">Archived</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="pTags">Tags (comma-separated)</label>
+        <input type="text" id="pTags" placeholder="e.g. nlp, web-app, rust">
+      </div>
+      <div class="form-group">
+        <label for="pLinks">Links (one per line: URL | Label)</label>
+        <textarea id="pLinks" rows="3" placeholder="https://example.com | Documentation&#10;https://github.com/repo | GitHub"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  const STORAGE_KEY = 'ai_project_dashboard';
+
+  function loadProjects() {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    // Seed data if nothing stored yet
+    return [{
+      id: 'seed01',
+      name: 'Connect robot with local AI',
+      description: 'Integrating the Reachy Mini Robot with local LLM models to enable autonomous decision-making and natural language interaction.',
+      status: 'planning',
+      tags: 'robotics, local-llm, reachy-mini',
+      links: [
+        { url: 'https://huggingface.co/reachy-mini', label: 'Product Page' },
+        { url: 'https://huggingface.co/docs/reachy_mini/SDK/installation', label: 'SDK Install' },
+        { url: 'https://huggingface.co/docs/reachy_mini/API/rest-api', label: 'REST API' },
+        { url: 'https://huggingface.co/docs/reachy_mini/SDK/javascript-sdk', label: 'JS SDK' }
+      ],
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    }];
+  }
+
+  function saveProjects(projects) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+  }
+
+  function getStatusClass(status) {
+    return `status-${status}`;
+  }
+
+  function formatDate(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function showToast(msg) {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+
+  function renderStats(projects) {
+    const total = projects.length;
+    const active = projects.filter(p => p.status === 'active').length;
+    const planning = projects.filter(p => p.status === 'planning').length;
+    const completed = projects.filter(p => p.status === 'completed').length;
+
+    document.getElementById('statsBar').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-value">${total}</div>
+        <div class="stat-label">Total Projects</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--green)">${active}</div>
+        <div class="stat-label">Active</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--blue)">${planning}</div>
+        <div class="stat-label">Planning</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--text-muted)">${completed}</div>
+        <div class="stat-label">Completed</div>
+      </div>
+    `;
+  }
+
+  function renderProjects(projects) {
+    const grid = document.getElementById('projectsGrid');
+
+    if (projects.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <div class="icon">🚀</div>
+          <p>No projects yet. Start tracking your AI work.</p>
+          <button class="btn btn-primary" onclick="openModal()">＋ Add First Project</button>
+        </div>
+      `;
+      return;
+    }
+
+    // Sort: active first, then by date
+    const order = { active: 0, planning: 1, paused: 2, completed: 3, archived: 4 };
+    const sorted = [...projects].sort((a, b) => {
+      if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
+      return (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt);
+    });
+
+    grid.innerHTML = sorted.map(p => `
+      <div class="project-card">
+        <div class="card-actions">
+          <button title="Edit" onclick="editProject('${p.id}')">✎</button>
+          <button class="delete" title="Delete" onclick="deleteProject('${p.id}')">✕</button>
+        </div>
+        <div class="card-header">
+          <h2>${escapeHtml(p.name)}</h2>
+          <span class="status-badge ${getStatusClass(p.status)}">
+            <span class="dot"></span>${p.status}
+          </span>
+        </div>
+        <p class="card-description">${escapeHtml(p.description)}</p>
+        ${p.links && p.links.length ? `<div class="card-links">${p.links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label)} ↗</a>`).join('')}</div>` : ''}
+        <div class="card-meta">
+          ${p.tags ? p.tags.split(',').map(t => `<span class="tag">${escapeHtml(t.trim())}</span>`).join('') : ''}
+          <span>Created ${formatDate(p.createdAt)}</span>
+          ${p.updatedAt !== p.createdAt ? `<span>Updated ${formatDate(p.updatedAt)}</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function openModal(project = null) {
+    document.getElementById('modalTitle').textContent = project ? 'Edit Project' : 'New Project';
+    document.getElementById('pName').value = project ? project.name : '';
+    document.getElementById('pDesc').value = project ? project.description : '';
+    document.getElementById('pStatus').value = project ? project.status : 'active';
+    document.getElementById('pTags').value = project ? (project.tags || '') : '';
+    const links = project && project.links ? project.links.map(l => `${l.url} | ${l.label}`).join('\n') : '';
+    document.getElementById('pLinks').value = links;
+    document.getElementById('modalOverlay').classList.add('open');
+    document.getElementById('pName').focus();
+    window._editingId = project ? project.id : null;
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    window._editingId = null;
+  }
+
+  function saveProject(e) {
+    e.preventDefault();
+    const name = document.getElementById('pName').value.trim();
+    const description = document.getElementById('pDesc').value.trim();
+    const status = document.getElementById('pStatus').value;
+    const tags = document.getElementById('pTags').value.trim();
+
+    // Parse links from textarea
+    const linksRaw = document.getElementById('pLinks').value.trim();
+    const links = linksRaw ? linksRaw.split('\n').filter(l => l.includes('|')).map(l => {
+      const parts = l.split('|');
+      return { url: parts[0].trim(), label: parts.slice(1).join('|').trim() };
+    }).filter(l => l.url) : [];
+
+    if (!name || !description) return;
+
+    const projects = loadProjects();
+
+    if (window._editingId) {
+      const idx = projects.findIndex(p => p.id === window._editingId);
+      if (idx !== -1) {
+        projects[idx].name = name;
+        projects[idx].description = description;
+        projects[idx].status = status;
+        projects[idx].tags = tags;
+        projects[idx].links = links;
+        projects[idx].updatedAt = Date.now();
+      }
+      showToast('Project updated');
+    } else {
+      projects.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        name,
+        description,
+        status,
+        tags,
+        links,
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      });
+      showToast('Project added');
+    }
+
+    saveProjects(projects);
+    closeModal();
+    renderAll();
+  }
+
+  function editProject(id) {
+    const projects = loadProjects();
+    const project = projects.find(p => p.id === id);
+    if (project) openModal(project);
+  }
+
+  function deleteProject(id) {
+    if (!confirm('Delete this project?')) return;
+    let projects = loadProjects();
+    projects = projects.filter(p => p.id !== id);
+    saveProjects(projects);
+    renderAll();
+    showToast('Project deleted');
+  }
+
+  function renderAll() {
+    const projects = loadProjects();
+    renderStats(projects);
+    renderProjects(projects);
+  }
+
+  // Initialize
+  renderAll();
+
+  // Keyboard shortcut
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'n' && e.altKey) { e.preventDefault(); openModal(); }
+  });
+</script>
+
+</body>
+</html>
